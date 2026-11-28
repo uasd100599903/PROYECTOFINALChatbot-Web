@@ -1,0 +1,15 @@
+{
+  "name": "chatbot-estatuto-uasd",
+  "version": "1.0.0",
+  "description": "Chatbot web con IA para consultar el Estatuto Orgánico de la UASD",
+  "main": "servidor.js",
+  "scripts": {
+    "preparar": "node preparar.js",
+    "start": "node servidor.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "pdf-parse": "1.1.1"
+  }
+}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot del Estatuto Orgánico - UASD</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<header>
+  <h1>Chatbot del Estatuto Orgánico de la UASD</h1>
+  <p>Hazme una pregunta y te respondo con base en el Estatuto.</p>
+</header>
+
+<div class="contenedor">
+  <aside>
+    <details open>
+      <summary>Preguntas sugeridas</summary>
+      <div id="sugerencias"></div>
+    </details>
+  </aside>
+
+  <main>
+    <div id="chat" aria-live="polite"></div>
+    <form id="formulario">
+      <input id="pregunta" type="text" maxlength="500" placeholder="Escribe tu pregunta..." autocomplete="off" required>
+      <button type="submit" id="enviar">Enviar</button>
+    </form>
+    <button type="button" id="limpiar" class="secundario">Borrar conversación</button>
+  </main>
+</div>
+
+<footer>Jordany Sosa - 100599903 - INF5170-1 - Proyecto final</footer>
+
+<script src="preguntas.js"></script>
+<script src="chat.js"></script>
+</body>
+</html>
