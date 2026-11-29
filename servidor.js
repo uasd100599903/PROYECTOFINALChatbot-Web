@@ -67,6 +67,17 @@ function limpiarHistorial(lista) {
   return resultado;
 }
 
+// reintenta si la API está saturada
+async function conReintentos(fn, intentos) {
+  for (let i = 1; i <= intentos; i++) {
+    try { return await fn(); }
+    catch (e) {
+      if (i === intentos) throw e;
+      await new Promise(r => setTimeout(r, 2000 * i));
+    }
+  }
+}
+
 // ---------- ruta principal del chatbot ----------
 app.post('/api/preguntar', async function (req, res) {
   const pregunta = String(req.body.pregunta || '').trim();
@@ -74,20 +85,20 @@ app.post('/api/preguntar', async function (req, res) {
   if (pregunta.length > 500) return res.status(400).json({ error: 'La pregunta es muy larga (máximo 500 letras).' });
   if (!process.env.API_KEY) return res.status(500).json({ error: 'Falta la clave de la API en el archivo .env' });
 
-  // 1. buscar en el Estatuto los fragmentos relacionados
   const fragmentos = buscador.buscar(pregunta);
   if (fragmentos.length === 0) return res.json({ respuesta: SIN_INFO });
 
-  // 2. mandar la pregunta y los fragmentos a la IA
   const contexto = fragmentos.map((f, i) => '[Fragmento ' + (i + 1) + ']\n' + f.texto).join('\n\n');
   const sistema = INSTRUCCIONES + '\n\nFRAGMENTOS DEL ESTATUTO:\n' + contexto;
   const historial = limpiarHistorial(Array.isArray(req.body.historial) ? req.body.historial.slice(-6) : []);
   const mensajes = historial.concat([{ role: 'user', content: pregunta }]);
 
   try {
-    const respuesta = process.env.PROVEEDOR === 'gemini'
-      ? await preguntarGemini(sistema, mensajes)
-      : await preguntarAnthropic(sistema, mensajes);
+    const respuesta = await conReintentos(function () {
+      return process.env.PROVEEDOR === 'gemini'
+        ? preguntarGemini(sistema, mensajes)
+        : preguntarAnthropic(sistema, mensajes);
+    }, 3);
     res.json({ respuesta: respuesta });
   } catch (e) {
     console.log('Error con la IA:', e.message);
